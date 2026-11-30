@@ -6,6 +6,41 @@
   var form = document.getElementById('booking-form');
   if (!dialog || !form) return;
 
+  var UTM_STORAGE_KEY = 'nc_utm_data';
+
+  function captureUtmParams() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var source = params.get('utm_source');
+      var medium = params.get('utm_medium');
+      var campaign = params.get('utm_campaign');
+      var content = params.get('utm_content');
+      if (source || medium || campaign || content) {
+        var data = {
+          utm_source: source || '',
+          utm_medium: medium || '',
+          utm_campaign: campaign || '',
+          utm_content: content || '',
+          landing_page: window.location.pathname
+        };
+        sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(data));
+      }
+    } catch (e) {
+      /* Ignore storage errors in private mode */
+    }
+  }
+
+  function getStoredUtm() {
+    try {
+      var raw = sessionStorage.getItem(UTM_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  captureUtmParams();
+
   var service = document.getElementById('booking-service');
   var phoneInput = document.getElementById('booking-phone');
   var packageInput = document.getElementById('booking-package');
@@ -79,6 +114,14 @@
     }
 
     var payload = Object.fromEntries(new FormData(form).entries());
+    var utm = getStoredUtm();
+    if (utm) {
+      var utmTag = '[Nguồn: ' + [utm.utm_source, utm.utm_medium, utm.utm_campaign, utm.utm_content].filter(Boolean).join(' / ') + ']';
+      var baseNote = (payload.note || '').trim();
+      if (baseNote.indexOf(utmTag) === -1) {
+        payload.note = (baseNote ? baseNote + ' | ' + utmTag : utmTag).slice(0, 1000);
+      }
+    }
     form.dataset.requestId = form.dataset.requestId || createRequestId();
     payload.requestId = form.dataset.requestId;
     var submitButton = form.querySelector('[type="submit"]');
@@ -95,6 +138,16 @@
     }).then(function (result) {
       if (!result || result.ok !== true) {
         throw new Error(result && result.error ? result.error : 'Máy chủ chưa xác nhận đã lưu yêu cầu.');
+      }
+      if (typeof window.gtag === 'function' && !result.duplicate) {
+        window.gtag('event', 'generate_lead', {
+          service_name: payload.service || '',
+          package_name: payload.package || '',
+          vehicle_name: payload.vehicle || '',
+          utm_source: utm ? utm.utm_source : '(direct)',
+          utm_medium: utm ? utm.utm_medium : '(none)',
+          utm_campaign: utm ? utm.utm_campaign : '(not set)'
+        });
       }
       showStatus(result.duplicate
         ? 'Yêu cầu này đã được ghi nhận trước đó. Chúng tôi sẽ liên hệ xác nhận với bạn.'

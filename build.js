@@ -18,6 +18,9 @@ const path = require('path');
 
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
+const SITE_URL = 'https://nanoceramicfilms.site';
+const SITE_NAME = 'Nano Ceramic Window Films';
+const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/images/logo-nanoceramicfilms-white.webp`;
 const header = fs.readFileSync(path.join(SRC, 'partials/header.html'), 'utf8');
 const footer = fs.readFileSync(path.join(SRC, 'partials/footer.html'), 'utf8');
 const DEFAULT_DESC = 'Nano Ceramic Window Films - Phim cách nhiệt thế hệ mới từ Hàn Quốc, phim chất lượng cao với mức giá phù hợp';
@@ -46,6 +49,7 @@ function markActive(html, nav) {
 
 /* ---------- Khối nội dung sinh từ dữ liệu ---------- */
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const safeJsonLd = obj => JSON.stringify(obj).replace(/<\//g, '<\\/');
 const posts = JSON.parse(fs.readFileSync(path.join(SRC, 'data/posts.json'), 'utf8'));
 const articles = JSON.parse(fs.readFileSync(path.join(SRC, 'data/articles.json'), 'utf8'));
 const products = JSON.parse(fs.readFileSync(path.join(SRC, 'data/products.json'), 'utf8'));
@@ -159,20 +163,27 @@ function fillTemplate(template, vars) {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? '');
 }
 
+const sitemapEntries = [];
 const pages = fs.readdirSync(path.join(SRC, 'pages')).filter(f => f.endsWith('.html'));
 for (const file of pages) {
   const { meta, body } = parsePage(fs.readFileSync(path.join(SRC, 'pages', file), 'utf8'));
   const scripts = (meta.scripts || '').split(',').map(s => s.trim()).filter(Boolean)
     .map(s => '\n<script src="' + s + '"></script>').join('');
+  const pageCanonical = `${SITE_URL}/${file === 'index.html' ? '' : file}`;
+  const pageHead = [
+    `<link rel="canonical" href="${esc(pageCanonical)}">`,
+    meta.head || ''
+  ].filter(Boolean).join('\n');
   const vars = {
-    title: meta.title || 'Nano Ceramic Window Films',
+    title: meta.title || SITE_NAME,
     description: meta.description || DEFAULT_DESC,
     bodyClass: meta.bodyClass || 'page',
-    head: meta.head ? '\n' + meta.head : '',
+    head: '\n' + pageHead,
     scripts
   };
   const html = markActive(fillTemplate(header, vars), meta.nav) + renderBlocks(body) + markActive(fillTemplate(footer, vars), meta.nav);
   fs.writeFileSync(path.join(ROOT, file), html);
+  sitemapEntries.push({ loc: pageCanonical, priority: file === 'index.html' ? '1.0' : '0.8' });
   console.log('✓', file);
 }
 
@@ -181,11 +192,123 @@ for (const post of posts['tin-tuc'] || []) {
   const article = articles[file];
   if (!article) throw new Error(`Missing article content for ${file}`);
 
-  const sections = article.sections.map(section => `
+  const metaDesc = article.metaDescription || article.intro || DEFAULT_DESC;
+  const canonicalUrl = `${SITE_URL}/${file}`;
+  const ogImage = post.img ? `${SITE_URL}/${post.img.replace(/^\.\//, '')}` : DEFAULT_OG_IMAGE;
+
+  const keywordsTag = article.keywords
+    ? `\n<meta name="keywords" content="${esc(Array.isArray(article.keywords) ? article.keywords.join(', ') : article.keywords)}">`
+    : '';
+
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: metaDesc,
+    image: [ogImage],
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl
+    },
+    inLanguage: 'vi',
+    author: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      logo: {
+        '@type': 'ImageObject',
+        url: DEFAULT_OG_IMAGE
+      }
+    }
+  };
+  if (article.publishedAt) {
+    articleSchema.datePublished = article.publishedAt;
+    articleSchema.dateModified = article.publishedAt;
+  }
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Tin tức', item: `${SITE_URL}/tin-tuc.html` },
+      { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl }
+    ]
+  };
+
+  const schemas = [articleSchema, breadcrumbSchema];
+  const validFaqs = Array.isArray(article.faqs)
+    ? article.faqs.filter(f => f && f.q && f.a)
+    : [];
+  if (validFaqs.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: validFaqs.map(f => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.a
+        }
+      }))
+    });
+  }
+
+  const seoHead = [
+    `<link rel="canonical" href="${esc(canonicalUrl)}">${keywordsTag}`,
+    `<meta property="og:type" content="article">`,
+    `<meta property="og:locale" content="vi_VN">`,
+    `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
+    `<meta property="og:title" content="${esc(post.title)}">`,
+    `<meta property="og:description" content="${esc(metaDesc)}">`,
+    `<meta property="og:url" content="${esc(canonicalUrl)}">`,
+    `<meta property="og:image" content="${esc(ogImage)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(post.title)}">`,
+    `<meta name="twitter:description" content="${esc(metaDesc)}">`,
+    `<meta name="twitter:image" content="${esc(ogImage)}">`,
+    ...schemas.map(s => `<script type="application/ld+json">${safeJsonLd(s)}</script>`)
+  ].join('\n');
+
+  const quickAnswerBlock = article.quickAnswer ? `
+      <aside class="aeo-summary" aria-label="Tóm tắt trả lời nhanh">
+        <strong>Tóm tắt nhanh</strong>
+        <p>${esc(article.quickAnswer)}</p>
+      </aside>` : '';
+
+  const keyPointsBlock = Array.isArray(article.keyPoints) && article.keyPoints.length > 0 ? `
+      <div class="article-keypoints">
+        <h2>Điểm chính cần nhớ</h2>
+        <ul>
+          ${article.keyPoints.map(pt => `<li>${esc(pt)}</li>`).join('\n          ')}
+        </ul>
+      </div>` : '';
+
+  const sections = (article.sections || []).map(section => {
+    const paragraphsHtml = (section.paragraphs || []).map(p => `<p>${esc(p)}</p>`).join('\n            ');
+    const bulletsHtml = Array.isArray(section.bullets) && section.bullets.length > 0
+      ? `\n            <ul>\n              ${section.bullets.map(b => `<li>${esc(b)}</li>`).join('\n              ')}\n            </ul>`
+      : '';
+    return `
           <section>
             <h2>${esc(section.heading)}</h2>
-            ${section.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('\n            ')}
-          </section>`).join('');
+            ${paragraphsHtml}${bulletsHtml}
+          </section>`;
+  }).join('');
+
+  const faqBlock = validFaqs.length > 0 ? `
+      <section class="article-faq" aria-label="Câu hỏi thường gặp">
+        <h2>Câu hỏi thường gặp</h2>
+        <div class="faq-list">
+          ${validFaqs.map(f => `<details class="faq-item" open><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ')}
+        </div>
+      </section>` : '';
+
   const date = post.date || (post.day && post.month ? `${post.day} ${post.month}` : '');
   const image = post.img
     ? `<img class="article-image" src="${esc(post.img)}" alt="${esc(post.title)}">`
@@ -200,20 +323,37 @@ for (const post of posts['tin-tuc'] || []) {
         <h1>${esc(post.title)}</h1>
         ${date ? `<p class="article-date">${esc(date)}</p>` : ''}
         <p class="article-intro">${esc(article.intro)}</p>
-      </header>
-      ${image}
-      <div class="article-body">${sections}</div>
+      </header>${quickAnswerBlock}
+      ${image}${keyPointsBlock}
+      <div class="article-body">${sections}</div>${faqBlock}
       <a href="tin-tuc.html" class="button primary article-back">Quay lại Tin tức</a>
     </article>
   </main>`;
   const vars = {
-    title: `${post.title} - Nano Ceramic Window Films`,
-    description: article.intro,
+    title: `${post.title} - ${SITE_NAME}`,
+    description: metaDesc,
     bodyClass: 'page page-single-article',
-    head: '',
+    head: '\n' + seoHead,
     scripts: ''
   };
   const html = markActive(fillTemplate(header, vars), 'news') + body + markActive(fillTemplate(footer, vars), 'news');
   fs.writeFileSync(path.join(ROOT, file), html);
+  sitemapEntries.push({ loc: canonicalUrl, priority: '0.7', lastmod: article.publishedAt || '' });
   console.log('✓', file);
 }
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${esc(u.lastmod)}</lastmod>` : ''}<priority>${u.priority}</priority></url>`).join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemapXml);
+console.log('✓ sitemap.xml');
+
+const robotsTxt = `User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
+fs.writeFileSync(path.join(ROOT, 'robots.txt'), robotsTxt);
+console.log('✓ robots.txt');

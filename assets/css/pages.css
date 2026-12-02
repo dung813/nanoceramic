@@ -504,6 +504,85 @@
 .article-body p { margin-bottom: 16px; }
 .article-back { display: inline-block; margin: 28px 0 0; }
 
+/* AEO & SEO Article Enhancements */
+.aeo-summary {
+  margin: 0 auto 24px;
+  padding: 18px 22px;
+  background: #f5f2f8;
+  border-left: 4px solid #6b3fa0;
+  border-radius: 6px;
+}
+.aeo-summary strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #4a2376;
+  font-size: 0.98em;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.aeo-summary p {
+  margin: 0;
+  line-height: 1.75;
+  color: #333;
+}
+.article-keypoints {
+  max-width: 760px;
+  margin: 0 auto 28px;
+  padding: 18px 22px;
+  background: #fafafa;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+}
+.article-keypoints h2 {
+  margin: 0 0 10px;
+  font-size: 1.15em;
+  color: #333;
+}
+.article-keypoints ul,
+.article-body ul {
+  margin: 0 0 14px 20px;
+  padding-left: 8px;
+  list-style: disc;
+}
+.article-keypoints li,
+.article-body li {
+  margin-bottom: 6px;
+  line-height: 1.7;
+}
+.article-faq {
+  max-width: 760px;
+  margin: 34px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid #e6e6e6;
+}
+.article-faq h2 {
+  margin: 0 0 16px;
+  font-size: 1.35em;
+  color: #333;
+}
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.faq-item {
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  padding: 14px 18px;
+  background: #fff;
+}
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #2c2c2c;
+  line-height: 1.5;
+}
+.faq-item p {
+  margin: 10px 0 0;
+  color: #444;
+  line-height: 1.7;
+}
+
 /* ============================ LIÊN HỆ ============================ */
 .contact-hero { padding: 76px 0 132px; background: linear-gradient(135deg, #f8f4f8 0%, #f0eaf2 100%); }
 .contact-intro { max-width: 700px; margin: 0 auto; }

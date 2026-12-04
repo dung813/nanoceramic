@@ -1,0 +1,38 @@
+{
+  "reportName": "Tổng hợp đặt lịch qua website Nano Ceramic (đã ẩn danh thông tin cá nhân)",
+  "period": "28/10/2026 - 02/12/2026",
+  "sourceSheetName": "Lịch đặt hẹn",
+  "note": "Toàn bộ họ tên, số điện thoại và địa chỉ khách hàng được loại bỏ để bảo vệ quyền riêng tư khi lưu trữ công khai trên GitHub.",
+  "summary": {
+    "totalSheetLeads": 98,
+    "lookerFunnelLeads": 97,
+    "closedOrders": 13,
+    "totalRevenueVND": 46300000,
+    "averageOrderValueVND": 3561538,
+    "orderConversionRatePercent": 13.27
+  },
+  "byService": {
+    "Phim cách nhiệt ô tô": 92,
+    "PPF": 6
+  },
+  "byPackage": {
+    "STANDARD": 61,
+    "NANO PREMIUM": 20,
+    "TITAN X": 17
+  },
+  "byUtmSource": {
+    "Trực tiếp / Không UTM": 57,
+    "facebook / ai_agent_n8n / auto_post": 30,
+    "tiktok / social_video / tiktok_traffic": 7,
+    "facebook / manual_seeding / nhom_dang": 4
+  },
+  "byReceivedDate": {
+    "28/10/2026": 2,
+    "03/11/2026": 1,
+    "08/11/2026": 1,
+    "24/11/2026": 8,
+    "26/11/2026": 2,
+    "01/12/2026": 83,
+    "02/12/2026": 1
+  }
+}

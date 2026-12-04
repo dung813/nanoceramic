@@ -1,6 +1,22 @@
 # Nano Ceramic Window Films – website tĩnh
 
-Bản dựng lại giao diện nanoceramicfilms.com.vn bằng HTML/CSS/JS thuần.
+Bản dựng lại giao diện nanoceramicfilms.com.vn bằng HTML/CSS/JS thuần, kèm bộ tài liệu **AI Prompt Engineering**, **AI Skills** và **Báo cáo dữ liệu hệ sinh thái đa kênh** phục vụ BTL.
+
+## Hồ sơ & Tài liệu BTL (3 hạng mục chính)
+
+1. **AI Prompt Engineering (Xây dựng Website, AI Agents & Content):**
+   - Thư mục tổng hợp: [`docs/01-ai-prompt-engineering/README.md`](docs/01-ai-prompt-engineering/README.md)
+   - System Prompt xây dựng website & ràng buộc dữ liệu: [`AGENTS.md`](AGENTS.md) | [`website-system-prompt.md`](docs/01-ai-prompt-engineering/website-system-prompt.md)
+   - System Prompt AI Agents & workflow n8n (`n8n-MCP`): [`ai-agents-n8n-prompt.md`](docs/01-ai-prompt-engineering/ai-agents-n8n-prompt.md)
+   - Bộ Prompt sản xuất nội dung SEO/AEO, Facebook & TikTok: [`content-marketing-prompts.md`](docs/01-ai-prompt-engineering/content-marketing-prompts.md)
+2. **Bộ AI Skills dùng trong BTL:**
+   - Tổng quan & ma trận kiểm soát chất lượng: [`docs/02-ai-skills/README.md`](docs/02-ai-skills/README.md)
+   - 4 Skills chuyên biệt tại [`.agents/skills/`](.agents/skills): `booking-pipeline-sync`, `catalog-pricing-manager`, `content-seo-publisher`, `pre-deploy-seo-audit`
+3. **Báo cáo Dữ liệu Hệ sinh thái (Website GA4, Đặt lịch, Facebook, TikTok):**
+   - Báo cáo tổng hợp & kiểm toán số liệu: [`docs/03-ecosystem-reports/README.md`](docs/03-ecosystem-reports/README.md)
+   - Dashboard Looker Studio chính thức: https://datastudio.google.com/u/0/reporting/60645d57-1436-44cd-8e1a-4e9b199865b8/page/FdlEG
+   - Chi tiết từng kênh: [Website GA4 & Đặt lịch](docs/03-ecosystem-reports/website-ga4-booking-report.md) | [Facebook Fanpage](docs/03-ecosystem-reports/facebook-fanpage-report.md) | [TikTok](docs/03-ecosystem-reports/tiktok-report.md)
+   - Dữ liệu sạch (CSV/JSON đã ẩn danh): [`docs/03-ecosystem-reports/data/`](docs/03-ecosystem-reports/data)
 
 ## Cấu trúc
 

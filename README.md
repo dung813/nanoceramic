@@ -1,7 +1,5 @@
 # Nano Ceramic Window Films – website tĩnh
 
-Bản dựng lại giao diện nanoceramicfilms.com.vn bằng HTML/CSS/JS thuần, kèm bộ tài liệu **AI Prompt Engineering**, **AI Skills** và **Báo cáo dữ liệu hệ sinh thái đa kênh** phục vụ BTL.
-
 ## Hồ sơ & Tài liệu BTL (3 hạng mục chính)
 
 1. **AI Prompt Engineering (Xây dựng Website, AI Agents & Content):**
